@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PortManager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2358a6ff'%3E%3Cpath d='M12 2L4 5v6c0 5.25 3.4 10.15 8 11 4.6-.85 8-5.75 8-11V5l-8-3z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+          <path d="M12 2L4 5v6c0 5.25 3.4 10.15 8 11 4.6-.85 8-5.75 8-11V5l-8-3z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>PortManager</h1>
+        <p class="subtitle">Açık portlar · işlemler · güvenlik analizi</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="badgePlatform" class="badge badge-muted">—</span>
+      <span id="badgeElevated" class="badge badge-muted">—</span>
+      <label class="autorefresh">
+        <input type="checkbox" id="chkAutoRefresh" checked> Otomatik yenile
+      </label>
+      <button id="btnRefresh" class="btn btn-secondary" title="Şimdi yenile">↻ Yenile</button>
+    </div>
+  </header>
+
+  <div id="bannerWarning" class="banner banner-warning hidden">
+    <div class="banner-text" id="bannerWarningText"></div>
+    <button id="btnElevate" class="btn btn-warning hidden">Yönetici olarak yeniden başlat</button>
+  </div>
+  <div id="bannerNotice" class="banner banner-info hidden">
+    <div class="banner-text" id="bannerNoticeText"></div>
+  </div>
+
+  <main>
+    <section class="cards">
+      <div class="card">
+        <div class="card-value" id="statTotal">—</div>
+        <div class="card-label">Toplam kayıt</div>
+      </div>
+      <div class="card">
+        <div class="card-value" id="statListening">—</div>
+        <div class="card-label">Dinleyici port</div>
+      </div>
+      <div class="card card-critical">
+        <div class="card-value" id="statCritical">—</div>
+        <div class="card-label">Kritik</div>
+      </div>
+      <div class="card card-high">
+        <div class="card-value" id="statHigh">—</div>
+        <div class="card-label">Yüksek</div>
+      </div>
+      <div class="card card-medium">
+        <div class="card-value" id="statMedium">—</div>
+        <div class="card-label">Orta</div>
+      </div>
+      <div class="card card-low">
+        <div class="card-value" id="statLow">—</div>
+        <div class="card-label">Düşük</div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <input type="search" id="txtSearch" placeholder="Port, işlem, IP ara…" class="input">
+      <select id="selProtocol" class="input">
+        <option value="">Protokol: Tümü</option>
+        <option value="TCP">TCP</option>
+        <option value="UDP">UDP</option>
+      </select>
+      <select id="selRisk" class="input">
+        <option value="">Risk: Tümü</option>
+        <option value="CRITICAL">Kritik</option>
+        <option value="HIGH">Yüksek</option>
+        <option value="MEDIUM">Orta</option>
+        <option value="LOW">Düşük</option>
+        <option value="INFO">Bilgi</option>
+      </select>
+      <label class="autorefresh">
+        <input type="checkbox" id="chkShowAll" checked> Dinleyici + bağlantılar
+      </label>
+      <span id="rowCount" class="row-count"></span>
+    </section>
+
+    <section class="table-wrap">
+      <table id="portsTable">
+        <thead>
+          <tr>
+            <th>Risk</th>
+            <th>Protokol</th>
+            <th>Yerel adres</th>
+            <th>Uzak adres</th>
+            <th>Durum</th>
+            <th>PID</th>
+            <th>İşlem</th>
+            <th>Kullanıcı</th>
+            <th class="th-actions">Eylemler</th>
+          </tr>
+        </thead>
+        <tbody id="portsBody">
+          <tr><td colspan="9" class="empty">Yükleniyor…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="fw-section">
+      <div class="fw-header">
+        <h2>🔒 Güvenlik Duvarı Engelleme Kuralları</h2>
+        <button id="btnFwRefresh" class="btn btn-secondary btn-sm">Kuralları yenile</button>
+      </div>
+      <p class="fw-hint" id="fwHint"></p>
+      <table id="fwTable">
+        <thead>
+          <tr>
+            <th>Kural</th>
+            <th>Port</th>
+            <th>Protokol</th>
+            <th>Yön</th>
+            <th>Durum</th>
+            <th>Oluşturma</th>
+            <th class="th-actions">Eylem</th>
+          </tr>
+        </thead>
+        <tbody id="fwBody">
+          <tr><td colspan="7" class="empty">—</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    PortManager · sunucu yalnızca <code>127.0.0.1</code> üzerinde çalışır · analiz tamamen yereldir
+  </footer>
+
+  <!-- Onay modalı -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="modalTitle">Onay</h3>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalExtra" class="modal-extra hidden">
+        <label class="chk"><input type="checkbox" id="chkTcp"> TCP</label>
+        <label class="chk"><input type="checkbox" id="chkUdp"> UDP</label>
+        <label class="chk">
+          Yön:
+          <select id="selDirection" class="input input-inline">
+            <option value="in">Gelen (in)</option>
+            <option value="out">Giden (out)</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn btn-secondary">Vazgeç</button>
+        <button id="modalConfirm" class="btn btn-danger">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
