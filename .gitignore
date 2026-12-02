@@ -4,3 +4,7 @@ __pycache__/
 /venv/
 /.zcode/
 .env
+/build/
+/dist/
+/installer/output/
+/PortManager.spec

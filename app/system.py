@@ -11,6 +11,7 @@ from pathlib import Path
 IS_WINDOWS = sys.platform == "win32"
 IS_MACOS = sys.platform == "darwin"
 IS_LINUX = sys.platform.startswith("linux")
+IS_FROZEN = getattr(sys, "frozen", False)
 
 
 def is_elevated() -> bool:
@@ -56,7 +57,10 @@ def system_info(*, can_relaunch: bool = False) -> dict:
         )
         if can_relaunch:
             hint += "'Yönetici olarak yeniden başlat' butonunu kullanın veya "
-        hint += "yönetici terminalinde 'python run.py' çalıştırın."
+        if IS_FROZEN:
+            hint += "PortManager kısayolunu yönetici olarak çalıştırın."
+        else:
+            hint += "yönetici terminalinde 'python run.py' çalıştırın."
     elif IS_MACOS:
         plat = "macOS"
         hint = "Tam bilgi için: sudo python3 run.py (psutil tüm süreç bilgisi için root ister)"
@@ -85,15 +89,18 @@ def relaunch_elevated(port: int) -> dict:
     if is_elevated():
         return {"ok": False, "message": "Uygulama zaten yönetici yetkisiyle çalışıyor."}
 
-    script = Path(__file__).resolve().parent.parent / "run.py"
-    arguments = subprocess.list2cmdline(
-        [str(script), "--port", str(port), "--no-browser", "--wait-for-pid", str(os.getpid())]
-    )
+    arguments = ["--port", str(port), "--no-browser", "--wait-for-pid", str(os.getpid())]
+    if IS_FROZEN:
+        directory = Path(sys.executable).parent
+    else:
+        directory = Path(__file__).resolve().parent.parent
+        arguments.insert(0, str(directory / "run.py"))
+
     executable = sys.executable.replace("'", "''")
-    arguments = arguments.replace("'", "''")
-    workdir = str(script.parent).replace("'", "''")
+    quoted_arguments = subprocess.list2cmdline(arguments).replace("'", "''")
+    workdir = str(directory).replace("'", "''")
     ps_command = (
-        f"Start-Process -FilePath '{executable}' -ArgumentList '{arguments}' "
+        f"Start-Process -FilePath '{executable}' -ArgumentList '{quoted_arguments}' "
         f"-WorkingDirectory '{workdir}' -Verb RunAs -ErrorAction Stop"
     )
     encoded_command = base64.b64encode(ps_command.encode("utf-16-le")).decode("ascii")

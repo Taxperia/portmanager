@@ -31,6 +31,12 @@ oluşturduğu güvenlik riskini analiz eden web dashboard uygulaması.
 
 ## Kurulum ve Çalıştırma
 
+Windows 10/11 x64 için [son sürümdeki kurulum dosyasını](../../releases/latest) indir.
+Kurulumdan sonra Başlat menüsünden **PortManager**'ı aç. Panel varsayılan tarayıcıda
+`http://127.0.0.1:8777` adresinde açılır. Python kurulum paketine dahildir.
+
+### Kaynak koddan çalıştırma
+
 ```bash
 pip install -r requirements.txt
 python run.py            # tarayıcıyı otomatik açar → http://127.0.0.1:8777
@@ -39,12 +45,19 @@ python run.py --no-browser --port 9000   # alternatif
 
 Gereksinimler: Python 3.10+ (fastapi, uvicorn, psutil — `requirements.txt`)
 
+### Windows kurulum dosyasını derleme
+
+Windows x64 üzerinde Python ortamına `requirements.txt` ile birlikte PyInstaller'ı yükle.
+Inno Setup 6.7+ ile `scripts/build-windows.ps1 -InnoSetup <ISCC.exe yolu>` komutunu çalıştır.
+Kurulum dosyası `installer/output/` dizinine yazılır.
+
 ### Yönetici yetkisi
 
 - **Windows:** Sistem süreçlerinin bilgisi, sonlandırma ve firewall kuralları için
   uygulama yönetici olarak çalışmalı. Dashboard üst bantaki uyarıdan
   **"Yönetici olarak yeniden başlat"** butonuna basabilirsiniz (UAC onayı ister)
-  veya terminali *yönetici olarak* açıp `python run.py` çalıştırın.
+  veya PortManager kısayolunu yönetici olarak çalıştırın. Kaynak koddan çalıştırıyorsanız
+  terminali yönetici olarak açıp `python run.py` kullanın.
 - **Linux/macOS:** `sudo python3 run.py` (macOS'ta tüm bağlantı listesi root ister;
   root olmadan da çalışır ama bilgi eksik gösterilir).
 
@@ -95,3 +108,9 @@ portmanager/
 │   └── system.py       # platform/yetki tespiti
 └── static/             # dashboard (index.html, style.css, app.js)
 ```
+
+## Katkı ve lisans
+
+- [Katkı rehberi](CONTRIBUTING.md)
+- [Güvenlik açığı bildirme](SECURITY.md)
+- [MIT lisansı](LICENSE)

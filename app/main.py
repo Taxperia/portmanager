@@ -7,8 +7,10 @@ from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, Query, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .actions import block_port, kill_process, unblock_port
 from .analyzer import analyze_rows
@@ -22,6 +24,19 @@ app = FastAPI(
     description="Açık port envanteri, işlem yönetimi ve güvenlik analizi",
     version="1.0.0",
 )
+
+
+@app.middleware("http")
+async def restrict_browser_actions(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if request.method == "POST" and origin is not None:
+        own_origin = f"{request.url.scheme}://{request.url.netloc}"
+        if origin != own_origin:
+            return JSONResponse({"detail": "İstek PortManager adresinden gelmelidir."}, status_code=403)
+    return await call_next(request)
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
 
 class KillRequest(BaseModel):
